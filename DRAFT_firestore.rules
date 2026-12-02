@@ -1,0 +1,233 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCurrency(c) {
+      return c is string && c in ['INR', 'USD', 'EUR', 'GBP'];
+    }
+
+    function isValidDurationUnit(u) {
+      return u is string && u in ['days', 'months', 'years', 'custom', 'none'];
+    }
+
+    function isValidWarrantyStatus(s) {
+      return s is string && s in ['Active', 'Expiring Soon', 'Expired', 'No Warranty'];
+    }
+
+    function isValidIntervalList(list) {
+      return list is list
+        && list.size() <= 10
+        && (list.size() == 0 || (list[0] is int && list[0] >= 0 && list[0] <= 365));
+    }
+
+    function isValidStringList(list, maxLen, maxItemLen) {
+      return list is list
+        && list.size() <= maxLen
+        && (list.size() == 0 || (list[0] is string && list[0].size() <= maxItemLen));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'currency', 'darkMode',
+          'remindersEnabled', 'reminderIntervals', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'currency',
+          'darkMode', 'remindersEnabled', 'reminderIntervals',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2000))
+        && isValidCurrency(data.currency)
+        && data.darkMode is bool
+        && data.remindersEnabled is bool
+        && isValidIntervalList(data.reminderIntervals)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'userId', 'productName', 'brand', 'modelNumber', 'sellerName',
+          'purchaseDate', 'purchasePrice', 'currency', 'invoiceNumber',
+          'receiptUrl', 'thumbnailUrl', 'warrantyType', 'warrantyDuration',
+          'warrantyDurationValue', 'warrantyDurationUnit', 'warrantyStartDate',
+          'warrantyExpiryDate', 'warrantyStatus', 'warrantyProvider',
+          'warrantyTerms', 'warrantyDocumentUrls', 'notes', 'isDemo',
+          'reminderIntervals', 'sentReminders', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'productName', 'brand', 'modelNumber', 'sellerName',
+          'purchaseDate', 'purchasePrice', 'currency', 'invoiceNumber',
+          'receiptUrl', 'thumbnailUrl', 'warrantyType', 'warrantyDuration',
+          'warrantyDurationValue', 'warrantyDurationUnit', 'warrantyStartDate',
+          'warrantyExpiryDate', 'warrantyStatus', 'warrantyProvider',
+          'warrantyTerms', 'warrantyDocumentUrls', 'notes', 'isDemo',
+          'reminderIntervals', 'sentReminders', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 200
+        && data.brand is string && data.brand.size() <= 120
+        && data.modelNumber is string && data.modelNumber.size() <= 120
+        && data.sellerName is string && data.sellerName.size() <= 160
+        && data.purchaseDate is string && data.purchaseDate.size() <= 10
+        && data.purchasePrice is number && data.purchasePrice >= 0
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 6
+        && data.invoiceNumber is string && data.invoiceNumber.size() <= 100
+        && data.receiptUrl is string && data.receiptUrl.size() <= 2000
+        && data.thumbnailUrl is string && data.thumbnailUrl.size() <= 2000
+        && data.warrantyType is string && data.warrantyType.size() <= 60
+        && data.warrantyDuration is string && data.warrantyDuration.size() <= 60
+        && data.warrantyDurationValue is number && data.warrantyDurationValue >= 0
+        && isValidDurationUnit(data.warrantyDurationUnit)
+        && data.warrantyStartDate is string && data.warrantyStartDate.size() <= 10
+        && data.warrantyExpiryDate is string && data.warrantyExpiryDate.size() <= 10
+        && isValidWarrantyStatus(data.warrantyStatus)
+        && data.warrantyProvider is string && data.warrantyProvider.size() <= 160
+        && data.warrantyTerms is string && data.warrantyTerms.size() <= 2000
+        && isValidStringList(data.warrantyDocumentUrls, 10, 2000)
+        && data.notes is string && data.notes.size() <= 2000
+        && data.isDemo is bool
+        && isValidIntervalList(data.reminderIntervals)
+        && isValidStringList(data.sentReminders, 30, 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserFile(data) {
+      return data.keys().hasAll([
+          'userId', 'productId', 'fileName', 'mimeType',
+          'docCategory', 'dataUrl', 'sizeBytes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'productId', 'fileName', 'mimeType',
+          'docCategory', 'dataUrl', 'sizeBytes', 'createdAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.productId is string && data.productId.size() <= 128
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 100
+        && data.docCategory is string && data.docCategory in ['receipt', 'warranty', 'other']
+        && data.dataUrl is string && data.dataUrl.size() >= 1 && data.dataUrl.size() <= 900000
+        && data.sizeBytes is number && data.sizeBytes >= 0 && data.sizeBytes <= 900000
+        && data.createdAt is timestamp;
+    }
+
+    // Users collection: strict owner-only read/write, NO listing
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'currency', 'darkMode',
+          'remindersEnabled', 'reminderIntervals', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Products collection: owner-scoped CRUD + secure list queries
+    match /products/{productId} {
+      allow get: if isValidId(productId)
+        && isVerifiedUser()
+        && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser()
+        && existing().userId == request.auth.uid;
+      allow create: if isValidId(productId)
+        && isVerifiedUser()
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId)
+        && isVerifiedUser()
+        && existing().userId == request.auth.uid
+        && isValidProduct(incoming())
+        && incoming().userId == existing().userId
+        && incoming().isDemo == existing().isDemo
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'productName', 'brand', 'modelNumber', 'sellerName',
+            'purchaseDate', 'purchasePrice', 'currency', 'invoiceNumber',
+            'receiptUrl', 'thumbnailUrl', 'warrantyType', 'warrantyDuration',
+            'warrantyDurationValue', 'warrantyDurationUnit', 'warrantyStartDate',
+            'warrantyExpiryDate', 'warrantyStatus', 'warrantyProvider',
+            'warrantyTerms', 'warrantyDocumentUrls', 'notes',
+            'reminderIntervals', 'sentReminders', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'sentReminders', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(productId)
+        && isVerifiedUser()
+        && existing().userId == request.auth.uid;
+    }
+
+    // Private uploaded user files (receipts, warranty cards, PDFs)
+    match /userFiles/{fileId} {
+      allow get: if isValidId(fileId)
+        && isVerifiedUser()
+        && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser()
+        && existing().userId == request.auth.uid;
+      allow create: if isValidId(fileId)
+        && isVerifiedUser()
+        && isValidUserFile(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(fileId)
+        && isVerifiedUser()
+        && existing().userId == request.auth.uid
+        && isValidUserFile(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['productId']);
+      allow delete: if isValidId(fileId)
+        && isVerifiedUser()
+        && existing().userId == request.auth.uid;
+    }
+  }
+}

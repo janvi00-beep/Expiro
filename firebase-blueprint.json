@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user settings and preferences for DueWise.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP"]
+        },
+        "darkMode": {
+          "type": "boolean"
+        },
+        "remindersEnabled": {
+          "type": "boolean"
+        },
+        "reminderIntervals": {
+          "type": "array",
+          "description": "Days before expiry to notify (max 10 items)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "currency",
+        "darkMode",
+        "remindersEnabled",
+        "reminderIntervals",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A purchased product with receipt, warranty metadata, and attached documents.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "modelNumber": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sellerName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "purchaseDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "purchasePrice": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 6
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "receiptUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "warrantyType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "warrantyDuration": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "warrantyDurationValue": {
+          "type": "number"
+        },
+        "warrantyDurationUnit": {
+          "type": "string",
+          "enum": ["days", "months", "years", "custom", "none"]
+        },
+        "warrantyStartDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "warrantyExpiryDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "warrantyStatus": {
+          "type": "string",
+          "enum": ["Active", "Expiring Soon", "Expired", "No Warranty"]
+        },
+        "warrantyProvider": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "warrantyTerms": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "warrantyDocumentUrls": {
+          "type": "array",
+          "description": "Attached warranty card or document references (max 10)"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "reminderIntervals": {
+          "type": "array",
+          "description": "Per-product reminder day offsets (max 10)"
+        },
+        "sentReminders": {
+          "type": "array",
+          "description": "Keys of already fired notifications to prevent duplicates (max 30)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "productName",
+        "brand",
+        "modelNumber",
+        "sellerName",
+        "purchaseDate",
+        "purchasePrice",
+        "currency",
+        "invoiceNumber",
+        "receiptUrl",
+        "thumbnailUrl",
+        "warrantyType",
+        "warrantyDuration",
+        "warrantyDurationValue",
+        "warrantyDurationUnit",
+        "warrantyStartDate",
+        "warrantyExpiryDate",
+        "warrantyStatus",
+        "warrantyProvider",
+        "warrantyTerms",
+        "warrantyDocumentUrls",
+        "notes",
+        "isDemo",
+        "reminderIntervals",
+        "sentReminders",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserFile": {
+      "title": "UserFile",
+      "description": "Private uploaded receipt or warranty card payload stored securely per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "docCategory": {
+          "type": "string",
+          "enum": ["receipt", "warranty", "other"]
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900000
+        },
+        "sizeBytes": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "fileName",
+        "mimeType",
+        "docCategory",
+        "dataUrl",
+        "sizeBytes",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile and notification/currency preferences."
+    },
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Purchased products and warranty tracking records owned by userId."
+    },
+    "/userFiles/{fileId}": {
+      "schema": {
+        "$ref": "#/entities/UserFile"
+      },
+      "description": "Private uploaded receipt/warranty documents owned by userId."
+    }
+  }
+}

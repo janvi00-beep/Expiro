@@ -1,0 +1,10 @@
+{
+  "name": "Remix DueWise – Smart Warranty Tracker",
+  "description": "Digital purchase bill vault, AI-powered invoice and warranty card scanner, and automated warranty expiry reminders.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
